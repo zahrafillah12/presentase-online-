@@ -1,0 +1,31 @@
+// Prisma schema for Aplikasi Presensi Online
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql" // kalau kamu pakai SQLite, ubah ke "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int          @id @default(autoincrement())
+  name      String
+  email     String       @unique
+  password  String
+  role      String       @default("siswa") // bisa siswa / karyawan / admin
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  attendances Attendance[]
+}
+
+model Attendance {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  date      DateTime @default(now())
+  status    String   // "hadir", "izin", "alpha", "sakit"
+
+  user      User     @relation(fields: [userId], references: [id])
+}
